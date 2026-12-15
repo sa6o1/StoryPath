@@ -11,6 +11,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddScoped<GenreService>();
+builder.Services.AddScoped<ReadingService>();
 
 // Разрешава заявки от отделния локален клиент.
 builder.Services.AddCors(options =>
@@ -24,6 +25,14 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
+    if (args.Contains("--seed-demo"))
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await DemoStory.AddAsync(db);
+        return;
+    }
+
     app.MapOpenApi();
     app.UseCors("LocalClient");
 }
