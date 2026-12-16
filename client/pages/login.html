@@ -3,23 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Вход | Разклонения</title>
+  <title>Вход · Разклонения</title>
+  <link rel="icon" href="../art/mark.svg">
+  <script>try {document.documentElement.dataset.theme = localStorage.getItem('theme') || 'day'} catch {}</script>
+  <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/stories.css">
+  <link rel="stylesheet" href="../css/motion.css">
   <script defer src="../js/session.js"></script>
+  <script defer src="../js/ui.js"></script>
   <script defer src="../js/account.js"></script>
 </head>
 <body>
-  <header><a href="../stories.html">Разклонения</a><a href="../stories.html">Към историите</a></header>
-  <main><section>
-    <h1>Вход</h1>
-    <p>С профил можеш да продължиш от последната прочетена сцена.</p>
-    <form id="auth" data-mode="login" method="post">
-      <label>Имейл<input name="email" type="email" autocomplete="username" maxlength="256" required></label>
-      <label>Парола<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></label>
-      <button type="submit">Вход</button>
-    </form>
-    <p id="feedback" role="alert"></p>
-    <a href="register.html">Създай профил</a>
-  </section></main>
+  <a class="skip" href="#main">Към съдържанието</a>
+  <header id="top"></header>
+  <main id="main">
+    <div class="auth-wrap">
+      <div class="landscape" data-art="valley" aria-hidden="true"></div>
+      <section class="paper auth">
+        <h1>Вход</h1>
+        <p>Запази мястото си във всяка история.</p>
+        <form id="auth" data-mode="login" method="post">
+
+          <label class="field"><input name="email" type="email" required maxlength="256" placeholder=" " autocomplete="username"><span>Имейл</span></label>
+          <div class="pass"><label class="field"><input name="password" id="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required placeholder=" "><span>Парола</span></label>
+          <button type="button" class="plain" id="eye" aria-label="Покажи паролата" data-icon="eye"></button></div>
+
+          <p role="alert" id="feedback"></p>
+          <button type="submit">Вход →</button>
+        </form>
+        <a href="register.html">Създай профил</a>
+      </section>
+    </div>
+  </main>
+  <footer></footer>
+  <div id="toast" role="status"></div>
+  <dialog id="modal" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <p id="detail"></p>
+    <form method="dialog" class="row"><button class="outline" value="no" autofocus>Отказ</button><button value="yes" id="accept">Потвърди</button></form>
+  </dialog>
 </body>
 </html>

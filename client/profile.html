@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Моят профил · Разклонения</title>
+  <link rel="icon" href="art/mark.svg">
+  <script>try {document.documentElement.dataset.theme = localStorage.getItem('theme') || 'day'} catch {}</script>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/stories.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <script defer src="js/session.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/profile.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Към съдържанието</a>
+  <header id="top"></header>
+  <main id="main">
+    <div class="wrap block" id="profile"><div class="skeleton"></div></div>
+  </main>
+  <footer></footer>
+  <div id="toast" role="status"></div>
+  <dialog id="modal" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <p id="detail"></p>
+    <form method="dialog" class="row"><button class="outline" value="no" autofocus>Отказ</button><button value="yes" id="accept">Потвърди</button></form>
+  </dialog>
+</body>
+</html>

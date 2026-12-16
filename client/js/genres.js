@@ -1,4 +1,4 @@
-const api = 'http://localhost:5080/api/genres';
+const api = apiRoot+'genres';
 const form = document.querySelector('#form');
 const input = document.querySelector('#name');
 const save = document.querySelector('#save');
@@ -9,6 +9,7 @@ let editId = null;
 
 function show(text, error = false) {
     statusText.textContent = text;
+    if (error) toast(text,true);
     statusText.className = error ? 'error' : '';
 }
 
@@ -28,17 +29,19 @@ function render(genres) {
         const title = document.createElement('span');
         title.textContent = genre.name;
         const rename = document.createElement('button');
-        rename.textContent = 'Редактирай';
+        rename.innerHTML = icon('edit')+'Редактирай';
+        rename.className = 'plain';
         rename.onclick = () => edit(genre);
         const remove = document.createElement('button');
-        remove.textContent = 'Изтрий';
-        remove.className = 'remove';
-        remove.onclick = () => {
-            if (confirm('Да изтрия ли жанра „' + genre.name + '“?'))
+        remove.innerHTML = icon('trash')+'Изтрий';
+        remove.className = 'plain remove';
+        remove.onclick = async () => {
+            if (await ask('Изтриване на жанр', 'Да премахна ли „' + genre.name + '“? Свързаните с история жанрове са защитени.', 'Изтрий'))
                 request('DELETE', genre.id);
         };
         row.append(title, rename, remove);
         list.append(row);
+        animate(row,[{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}]);
     }
 }
 
@@ -48,7 +51,7 @@ async function request(method = 'GET', id = null, name = null) {
     let success = '';
     try {
         if (method !== 'GET') {
-            const options = { method };
+            const options = { method, credentials: 'include' };
             if (name !== null) {
                 options.headers = { 'Content-Type': 'application/json' };
                 options.body = JSON.stringify({ name });
@@ -59,6 +62,7 @@ async function request(method = 'GET', id = null, name = null) {
                 if ([400, 404, 409].includes(result.status)) return show(await result.text(), true);
                 return show('Промяната не беше записана. Провери сървъра.', true);
             }
+            if (method === 'DELETE') await animate(list,[{opacity:1},{opacity:.45}],160);
             edit(null);
             success = { POST: 'Жанрът е добавен.', PUT: 'Името е променено.', DELETE: 'Жанрът е изтрит.' }[method];
         }
@@ -66,6 +70,7 @@ async function request(method = 'GET', id = null, name = null) {
         if (!response.ok) throw new Error();
         const genres = await response.json();
         render(genres);
+        if (success) toast(success);
         show(success || (genres.length ? 'Брой жанрове: ' + genres.length : 'Все още няма жанрове.'));
     } catch {
         show(success + ' Неуспешна връзка. Презареди списъка.', true);

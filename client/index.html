@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Начало · Разклонения</title>
+  <link rel="icon" href="art/mark.svg">
+  <script>try {document.documentElement.dataset.theme = localStorage.getItem('theme') || 'day'} catch {}</script>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/stories.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <script defer src="js/session.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Към съдържанието</a>
+  <header id="top"></header>
+  <main id="main">
+    <section class="hero">
+      <div class="landscape" data-art="coast" aria-hidden="true"></div>
+      <div class="wrap"><div class="intro">
+        <div class="eyebrow">Интерактивни истории</div>
+        <h1>Всяко решение<br>променя<br><em>историята.</em></h1>
+        <p>Потопи се в свят, в който ти избираш накъде да поеме разказът. Един избор може да промени целия финал.</p>
+        <div class="row"><a class="btn" id="adventure" href="stories.html">Започни приключението <span>→</span></a>
+        <a class="textlink" href="stories.html">Разгледай историите</a></div>
+      </div></div>
+    </section>
+    <div class="wrap">
+      <section class="block reveal"><div class="between"><h2>Препоръчани истории</h2><a href="stories.html" class="textlink">Към каталога →</a></div>
+        <div id="picks" class="grid"><div class="skeleton"></div></div>
+      </section>
+      <section class="block reveal" id="how">
+        <h2>Как работи платформата?</h2>
+        <div class="steps">
+          <div><i data-icon="book"></i><h3>Избери история</h3><p>Разгледай каталога или потърси любим жанр.</p></div>
+          <div><i data-icon="branch"></i><h3>Реши как да продължиш</h3><p>В края на сцената избери действие. Виж какво следва от него.</p></div>
+          <div><i data-icon="repeat"></i><h3>Открий друг финал</h3><p>Започни отначало и поеми по пътя, който пропусна.</p></div>
+        </div>
+      </section>
+      <section class="block reveal"><h2>Открий своя жанр</h2><div id="topics" class="row"></div></section>
+    </div>
+  </main>
+  <footer></footer>
+  <div id="toast" role="status"></div>
+  <dialog id="modal" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <p id="detail"></p>
+    <form method="dialog" class="row"><button class="outline" value="no" autofocus>Отказ</button><button value="yes" id="accept">Потвърди</button></form>
+  </dialog>
+</body>
+</html>

@@ -19,7 +19,7 @@ public class ReadingService
         return db.Stories.Where(s => s.IsPublished && s.StartScene != null
                 && s.StartScene.Chapter.StoryId == s.Id)
             .OrderBy(s => s.Title)
-            .Select(s => new StorySummary(s.Id, s.Title, s.Description, s.Genre.Name))
+            .Select(s => new StorySummary(s.Id, s.Title, s.Description, s.Genre.Name, s.Author.DisplayName))
             .ToListAsync();
     }
 
@@ -44,6 +44,14 @@ public class ReadingService
 
         if (targetId == null) return null;
         return await LoadSceneAsync(storyId, targetId.Value);
+    }
+
+    public Task<List<int>> CompletedStoriesAsync(string userId)
+    {
+        return db.ReadingProgresses
+            .Where(p => p.UserId == userId && p.IsCompleted && p.Story.IsPublished
+                && p.CurrentScene.Chapter.StoryId == p.StoryId)
+            .Select(p => p.StoryId).ToListAsync();
     }
 
     public Task<List<int>> SavedStoriesAsync(string userId)
@@ -115,6 +123,6 @@ public class ReadingService
                 .Select(c => new ChoiceModel(c.Id, c.Text)).ToListAsync();
         }
         return new SceneModel(scene.Id, scene.Chapter.Title, scene.Title,
-            scene.Content, scene.IsEnding, choices);
+            scene.Content, scene.IsEnding, choices, scene.Chapter.OrderNumber);
     }
 }

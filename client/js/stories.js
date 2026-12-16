@@ -1,110 +1,143 @@
-const page = document.querySelector('#page');
-const account = document.querySelector('#account');
-const message = document.querySelector('#status');
+const page = $('#page');
+const statusBox = $('#status');
+const params = new URLSearchParams(location.search);
 let signedIn = false;
+let busy = false;
 
-function add(parent, tag, text) {
-    const element = document.createElement(tag);
-    element.textContent = text;
-    parent.append(element);
-    return element;
-}
-
-function button(parent, label, action) {
-    const control = add(parent, 'button', label);
-    control.addEventListener('click', action);
-    return control;
-}
-
-async function load(action) {
-    const controls = document.querySelectorAll('button');
-    controls.forEach(b => b.disabled = true);
-    message.textContent = 'Зареждане…';
+async function catalog() {
     try {
-        await action();
-        message.textContent = '';
-    } catch (error) {
-        if (error.status === 401) {
-            location.replace('pages/login.html');
+        const {user,stories,saved} = await catalogData();
+        signedIn = Boolean(user.displayName);
+        const selected = stories.find(s => s.id === Number(params.get('read')));
+        if (selected) {
+            await read(selected, saved.includes(selected.id) ? '' : '/start');
             return;
         }
-        message.textContent = [404, 409].includes(error.status)
-            ? 'Сцената вече не е достъпна или напредъкът е променен. Отвори каталога отново.'
-            : 'Неуспешна връзка. Провери сървъра и отвори каталога отново.';
-        button(message, 'Обнови каталога', catalog);
-    } finally {
-        controls.forEach(b => b.disabled = false);
-    }
-}
-
-function showAccount(name) {
-    account.replaceChildren();
-    if (name) {
-        add(account, 'span', name);
-        button(account, 'Изход', () => load(async () => {
-            await requestApi('account/logout', 'POST');
-            location.replace('stories.html');
-        }));
-    } else {
-        add(account, 'a', 'Вход').href = 'pages/login.html';
-        add(account, 'a', 'Регистрация').href = 'pages/register.html';
-    }
-}
-
-function catalog() {
-    return load(async () => {
-        const user = await requestApi('account/me');
-        signedIn = Boolean(user.displayName);
-        showAccount(user.displayName);
-        const stories = await requestApi('stories');
-        const saved = signedIn ? await requestApi('progress') : [];
         page.replaceChildren();
-        add(page, 'h1', 'Избери история');
-        if (!signedIn) add(page, 'p', 'Четеш като гост. Влез в профила си, за да запазваш напредъка си.');
-        if (!stories.length) add(page, 'p', 'Все още няма публикувани истории.');
-        for (const story of stories) {
-            const card = add(page, 'article', '');
-            add(card, 'small', story.genre);
-            add(card, 'h2', story.title);
-            add(card, 'p', story.description);
-            if (saved.includes(story.id)) {
-                button(card, 'Продължи', () => read(story, ''));
-                button(card, 'Отначало', () => restart(story)).className = 'secondary';
-            } else {
-                button(card, 'Започни четене', () => read(story, '/start'));
+        add(page,'div','Библиотека','eyebrow');
+        add(page,'h1','Истории');
+        if (!signedIn) add(page,'p','Четеш като гост. Влез в профила си, за да запазваш напредъка си.');
+        const controls = add(page,'div','','filters row');
+        const search = add(controls,'input');
+        search.type = 'search';
+        search.placeholder = 'Търси заглавие или автор';
+        search.setAttribute('aria-label',search.placeholder);
+        const select = add(controls,'select');
+        select.setAttribute('aria-label','Жанр');
+        add(select,'option','Всички жанрове').value = '';
+        const genres = new Set(stories.map(s => s.genre));
+        if (params.get('genre')) genres.add(params.get('genre'));
+        for (const name of genres) add(select,'option',name).value = name;
+        select.value = params.get('genre') || '';
+        button(controls,'Изчисти',() => { search.value = ''; select.value = ''; filter(); },'outline');
+        const resume = add(page,'section');
+        const rest = add(page,'section');
+        const empty = add(page,'p','Няма истории с тези критерии.','empty');
+        add(resume,'h2','Продължи да четеш');
+        add(rest,'h2','Още истории');
+        const a = add(resume,'div','','grid');
+        const b = add(rest,'div','','grid');
+        const completed = signedIn ? await requestApi('progress/completed').catch(() => []) : [];
+        const cards = stories.map(story => {
+            const started = saved.includes(story.id);
+            const parent = started && !completed.includes(story.id) ? a : b;
+            const card = storyCard(parent, story, user, started);
+            if (completed.includes(story.id)) card.querySelector('.btn').textContent = 'Към финала →';
+            return { card, story };
+        });
+        function filter() {
+            const old = cards.map(x => x.card.getBoundingClientRect());
+            const term = search.value.toLowerCase().trim();
+            for (const {card,story} of cards) {
+                card.hidden = (select.value !== '' && story.genre !== select.value)
+                    || !(story.title+' '+(story.author || '')).toLowerCase().includes(term);
             }
+            resume.hidden = !a.querySelector('article:not([hidden])');
+            rest.hidden = !b.querySelector('article:not([hidden])');
+            rest.querySelector('h2').hidden = resume.hidden;
+            empty.hidden = !(resume.hidden && rest.hidden);
+            cards.forEach(({card},i) => {
+                if (card.hidden) return;
+                const rect = card.getBoundingClientRect();
+                const from = old[i].width ? 'translate('+(old[i].x-rect.x)+'px,'+(old[i].y-rect.y)+'px)' : 'scale(.96)';
+                animate(card,[{transform:from,opacity:.5},{transform:'none',opacity:1}]);
+            });
         }
-    });
+        search.oninput = select.onchange = filter;
+        filter();
+    } catch { fail(page,() => location.reload()); }
 }
 
-function restart(story) {
-    if (!signedIn || confirm('Да заменя ли запазеното място с началото на историята?'))
-        return read(story, '/start');
-}
-
-function read(story, path) {
-    return load(async () => {
-        const route = signedIn ? 'progress/' : 'stories/';
-        const method = signedIn && path ? 'POST' : 'GET';
-        const scene = await requestApi(route + story.id + path, method);
+async function read(story,path) {
+    if (busy) return;
+    busy = true;
+    const old = page.querySelector('.reader');
+    if (old) old.inert = true;
+    statusBox.textContent = 'Зареждане…';
+    try {
+        const url = (signedIn ? 'progress/' : 'stories/') + story.id + path;
+        const scene = await requestApi(url, signedIn && path ? 'POST' : 'GET');
+        if (old) await animate(old,[{opacity:1},{opacity:0,transform:'perspective(1200px) rotateY(-12deg) translateX(-3%)'}],230);
         page.replaceChildren();
-        add(page, 'small', scene.isEnding ? 'Финал' : scene.chapter);
-        add(page, 'h1', scene.title);
-        add(page, 'p', scene.content);
-        if (!scene.isEnding) {
-            if (!scene.choices.length) add(page, 'p', 'Тази сцена няма достъпни избори.');
-            for (const choice of scene.choices) {
-                button(page, choice.text, () => read(story, '/scenes/' + scene.id + '/choices/' + choice.id));
-            }
+        statusBox.replaceChildren();
+        const reader = add(page,'article','','reader paper');
+        const tools = add(reader,'div','','between readerTools');
+        link(tools,'← Каталог','stories.html');
+        const toolsRight = add(tools,'div','','row');
+        let size = 21;
+        try { size = Number(localStorage.getItem('fontSize')) || 21; } catch {}
+        function resize(delta) {
+            size = Math.max(16,Math.min(32,size+delta));
+            reader.style.setProperty('--reading',size+'px');
+            try { localStorage.setItem('fontSize',size); } catch {}
         }
-        if (signedIn) add(page, 'p', scene.isEnding ? 'Историята е завършена и финалът е запазен.' : 'Мястото ти е запазено.');
-        const nav = add(page, 'nav', '');
-        button(nav, 'Отначало', () => restart(story));
-        button(nav, 'Към каталога', catalog);
-    });
+        resize(0);
+        button(toolsRight,'А−',() => resize(-2),'plain').setAttribute('aria-label','Намали текста');
+        button(toolsRight,'А+',() => resize(2),'plain').setAttribute('aria-label','Увеличи текста');
+        const focus = button(toolsRight,'',() => {
+            focus.setAttribute('aria-pressed', document.body.classList.toggle('focus'));
+        },'plain');
+        focus.id = 'focus';
+        focus.innerHTML = icon('focus');
+        focus.setAttribute('aria-label','Режим без разсейване');
+        focus.setAttribute('aria-pressed',document.body.classList.contains('focus'));
+        const art = add(reader,'div','','landscape sceneArt');
+        art.setAttribute('aria-hidden','true');
+        paint(art,artwork(story));
+        art.style.setProperty('--shift', (scene.id % 3)*9+'%');
+        if (scene.isEnding) art.classList.add('sunset');
+        const text = add(reader,'div','','prose');
+        add(text,'div',story.title,'eyebrow');
+        add(text,'small',(scene.chapterNumber ? 'Глава '+scene.chapterNumber+' · ' : '')+scene.chapter);
+        const title = add(text,'h1',scene.title);
+        title.tabIndex = -1;
+        add(text,'p',scene.content,'narrative');
+        if (scene.isEnding) {
+            add(text,'div','✦   Край   ✦','ending');
+        } else {
+            add(text,'strong',scene.choices.length ? 'Какво ще направиш?' : 'Тази сцена няма достъпни избори.');
+            scene.choices.forEach((choice,index) => {
+                const b = button(text,'',() => read(story,'/scenes/'+scene.id+'/choices/'+choice.id),'choice');
+                add(b,'span',String(index+1).padStart(2,'0'));
+                add(b,'span',choice.text);
+                add(b,'span','→');
+            });
+        }
+        if (signedIn) add(text,'small',scene.isEnding ? '✓ Финалът е запазен' : '✓ Мястото ти е запазено','saved');
+        const row = add(text,'div','','between');
+        button(row,scene.isEnding ? 'Прочети отново' : 'Отначало',async () => {
+            if (!signedIn || await ask('Отначало?','Запазеното място ще бъде заменено с първата сцена.','Започни отначало'))
+                read(story,'/start');
+        },'outline');
+        link(row,'Към историите','stories.html');
+        window.scrollTo({top:0,behavior:'instant'});
+        title.focus({preventScroll:true});
+        animate(reader,[{opacity:.2,transform:'perspective(1100px) rotateY(8deg)'},{opacity:1,transform:'none'}],410);
+    } catch (error) {
+        if (error.status === 401) return location.replace('pages/login.html');
+        if (old) old.inert = false; else page.replaceChildren();
+        statusBox.textContent = 'Сцената не се зареди. Провери връзката или отвори историята от каталога. ';
+        link(statusBox,'Към каталога','stories.html');
+    } finally { busy = false; }
 }
-
-window.addEventListener('pageshow', event => {
-    if (event.persisted) location.reload();
-});
 catalog();

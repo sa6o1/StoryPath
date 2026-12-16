@@ -1,0 +1,67 @@
+@view-transition { navigation:auto }
+@keyframes rise { from {opacity:0;transform:translateY(17px)} to {opacity:1;transform:none} }
+@keyframes unfold { from {transform:perspective(220px) rotateY(-80deg) scale(.8)} to {transform:none} }
+@keyframes drift { to {transform:translateX(42px)} }
+@keyframes wave { to {transform:translate(11px,2px) scaleX(1.015)} }
+@keyframes blink { from {opacity:.18} to {opacity:.96} }
+@keyframes flight { 50% { transform:translate(25px,-9px) scaleY(.65) } to { transform:translate(63px,3px) } }
+@keyframes float { from {opacity:0} 35% {opacity:.95} to {transform:translate(12px,-38px);opacity:0} }
+@keyframes sway { to { transform:rotate(1.9deg) } }
+@keyframes sweep { 0%,100% { transform:rotate(-7deg);opacity:.35 } 50% {transform:rotate(8deg) scaleX(.8);opacity:.85} }
+@keyframes shimmer { to {background-position:-200% 0} }
+@keyframes finale { from {opacity:0;transform:scale(.7);letter-spacing:.24em} to {opacity:1;transform:none} }
+@keyframes leave { to {opacity:0;transform:translateY(-8px)} }
+::view-transition-old(root){ animation:leave .16s ease both }
+::view-transition-new(root){ animation:rise .28s ease both }
+body,#top,.paper,.story,.bar,.landscape,footer,input,select,.field span { transition:background-color .32s,color .32s,border-color .32s,min-height .28s,filter .6s,box-shadow .3s,transform .28s,font-size .24s }
+button,a,.btn span,nav a:after,.textlink:after,.choice span,button svg,#toast { transition:transform .23s,color .23s,background-color .23s,opacity .28s,box-shadow .28s }
+button:active,.btn:active { transform:scale(.97) }
+.btn:hover span,.choice:hover span:last-child { transform:translateX(4px) }
+button:hover svg { transform:scale(1.09) }
+.brand img { transform-origin:center; animation:unfold .62s ease-out }
+.intro>* { animation:rise .64s ease backwards }
+.intro h1 { animation-delay:.08s }
+.intro p { animation-delay:.16s }
+.intro .row { animation-delay:.24s }
+.reveal.seen,.auth,dialog[open],.saved,#feedback:not(:empty) { animation:rise .42s ease backwards }
+dialog.closing { animation:leave .15s ease forwards }
+.story:hover { transform:translateY(-4px) }
+.cover img { transition:transform .6s ease,filter .4s }
+.story:hover .cover img { transform:scale(1.055) }
+.story:hover .cover { box-shadow:3px 6px #ac9e83,8px 18px 27px #1a2e4740 }
+.ending { animation:finale .8s ease-out backwards }
+.skeleton { height:240px; border-radius:10px; background:linear-gradient(105deg,var(--line) 25%,var(--card) 50%,var(--line) 75%); background-size:200% 100%; animation:shimmer 1.5s linear infinite }
+.clouds { animation:drift 27s ease-in-out infinite alternate }
+.waves { animation:wave 4.5s ease-in-out infinite alternate }
+.bird { animation:flight 11s ease-in-out infinite alternate }
+.tree { transform-origin:0 0; animation:sway 4.3s ease-in-out infinite alternate }
+.beam { transform-origin:0 133px; animation:sweep 9s ease-in-out infinite }
+.dust { animation:float 6s ease-in-out infinite }
+.dust:nth-child(odd),.stars circle:nth-child(odd) { animation-delay:-2.3s }
+.dust:nth-child(3n),.stars circle:nth-child(3n) { animation-delay:-4s }
+.stars { opacity:0 }
+[data-theme=night] .stars { opacity:1 }
+.stars circle { animation:blink 2.4s ease-in-out infinite alternate }
+[data-theme=night] .landscape { filter:brightness(.79) saturate(.9) }
+[data-theme=night] .landscape svg>circle:nth-of-type(1) { opacity:.2 }
+[data-theme=night] .landscape svg>circle:nth-of-type(2) { fill:#ffffe1 }
+[data-theme=night] .clouds { opacity:.22 }
+[data-theme=night] .cover img { filter:brightness(.69) hue-rotate(var(--tone)) }
+[data-theme=night] .brand img { filter:brightness(1.7) }
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after,::view-transition-group(*),::view-transition-new(root),::view-transition-old(root) {animation:none!important; transition:none!important; scroll-behavior:auto!important}
+}
+
+[data-theme=night] .landscape linearGradient:first-child stop:nth-child(1) {stop-color:#081b35}
+[data-theme=night] .landscape linearGradient:first-child stop:nth-child(2) {stop-color:#31536f}
+[data-theme=night] .landscape linearGradient:first-child stop:nth-child(3) {stop-color:#a87063}
+[data-theme=night] .landscape linearGradient:nth-child(2) stop:first-child {stop-color:#467487}
+.landscape stop {transition:stop-color .6s}
+@media(min-width:761px) {
+  .hero .landscape { top:-48px }
+}
+[data-theme=night] .hero:before { background:linear-gradient(90deg,var(--paper) 27%,transparent 61%) }
+[data-theme=night] .intro p { color:var(--ink) }
+@media(max-width:760px) {
+  .hero .landscape { translate:none!important }
+}

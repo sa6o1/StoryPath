@@ -29,6 +29,9 @@ public class ProgressController : ControllerBase
         return Ok(await service.SavedStoriesAsync(ReaderId));
     }
 
+    [HttpGet("completed")]
+    public async Task<IActionResult> Completed() => Ok(await service.CompletedStoriesAsync(ReaderId));
+
     [HttpGet("{storyId:int}")]
     public async Task<IActionResult> Continue(int storyId)
     {

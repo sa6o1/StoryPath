@@ -3,25 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Регистрация | Разклонения</title>
+  <title>Регистрация · Разклонения</title>
+  <link rel="icon" href="../art/mark.svg">
+  <script>try {document.documentElement.dataset.theme = localStorage.getItem('theme') || 'day'} catch {}</script>
+  <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/stories.css">
+  <link rel="stylesheet" href="../css/motion.css">
   <script defer src="../js/session.js"></script>
+  <script defer src="../js/ui.js"></script>
   <script defer src="../js/account.js"></script>
 </head>
 <body>
-  <header><a href="../stories.html">Разклонения</a><a href="../stories.html">Към историите</a></header>
-  <main><section>
-    <h1>Регистрация</h1>
-    <p>С профил можеш да продължиш от последната прочетена сцена.</p>
-    <form id="auth" data-mode="register" method="post">
-      <label>Име за показване<input name="displayName" autocomplete="nickname" maxlength="100" required></label>
-      <label>Имейл<input name="email" type="email" autocomplete="username" maxlength="256" required></label>
-      <label>Парола<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
-      <small>Поне 8 знака, главна и малка латинска буква, цифра и символ.</small>
-      <button type="submit">Регистрация</button>
-    </form>
-    <p id="feedback" role="alert"></p>
-    <a href="login.html">Вече имам профил</a>
-  </section></main>
+  <a class="skip" href="#main">Към съдържанието</a>
+  <header id="top"></header>
+  <main id="main">
+    <div class="auth-wrap">
+      <div class="landscape" data-art="valley" aria-hidden="true"></div>
+      <section class="paper auth">
+        <h1>Регистрация</h1>
+        <p>Запази мястото си във всяка история.</p>
+        <form id="auth" data-mode="register" method="post">
+          <label class="field"><input name="displayName" autocomplete="nickname" maxlength="100" required placeholder=" "><span>Име за показване</span></label>
+          <label class="field"><input name="email" type="email" required maxlength="256" placeholder=" " autocomplete="username"><span>Имейл</span></label>
+          <div class="pass"><label class="field"><input name="password" id="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder=" "><span>Парола</span></label>
+          <button type="button" class="plain" id="eye" aria-label="Покажи паролата" data-icon="eye"></button></div>
+          <meter id="strength" min="0" max="5" value="0" aria-label="Сила на паролата"></meter><small id="hint">Поне 8 знака, малка и главна латинска буква, цифра и символ.</small>
+          <p role="alert" id="feedback"></p>
+          <button type="submit">Регистрация →</button>
+        </form>
+        <a href="login.html">Вече имам профил</a>
+      </section>
+    </div>
+  </main>
+  <footer></footer>
+  <div id="toast" role="status"></div>
+  <dialog id="modal" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <p id="detail"></p>
+    <form method="dialog" class="row"><button class="outline" value="no" autofocus>Отказ</button><button value="yes" id="accept">Потвърди</button></form>
+  </dialog>
 </body>
 </html>

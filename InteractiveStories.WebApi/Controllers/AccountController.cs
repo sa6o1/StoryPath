@@ -24,7 +24,10 @@ public class AccountController : ControllerBase
     public async Task<IActionResult> Me()
     {
         var user = await users.GetUserAsync(User);
-        return Ok(new { displayName = user?.DisplayName });
+        // Постоянен ключ за локалните любими, без имейл в localStorage.
+        string? readerKey = user == null ? null : Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(user.Id)));
+        return Ok(new { displayName = user?.DisplayName, readerKey });
     }
 
     [HttpPost("register")]
