@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход | Разклонения</title>
+  <link rel="stylesheet" href="../css/stories.css">
+  <script defer src="../js/session.js"></script>
+  <script defer src="../js/account.js"></script>
+</head>
+<body>
+  <header><a href="../stories.html">Разклонения</a><a href="../stories.html">Към историите</a></header>
+  <main><section>
+    <h1>Вход</h1>
+    <p>С профил можеш да продължиш от последната прочетена сцена.</p>
+    <form id="auth" data-mode="login" method="post">
+      <label>Имейл<input name="email" type="email" autocomplete="username" maxlength="256" required></label>
+      <label>Парола<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></label>
+      <button type="submit">Вход</button>
+    </form>
+    <p id="feedback" role="alert"></p>
+    <a href="register.html">Създай профил</a>
+  </section></main>
+</body>
+</html>

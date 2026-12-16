@@ -128,7 +128,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<ReadingProgress>(entity =>
         {
             entity.ToTable("ReadingProgresses", "dbo");
-            entity.Property(x => x.UpdatedAt).HasColumnType("datetime2");
+            entity.Property(x => x.UpdatedAt).HasColumnType("datetime2").IsConcurrencyToken();
             entity.HasIndex(x => new { x.UserId, x.StoryId }).IsUnique();
 
             entity.HasOne(x => x.User)

@@ -18,3 +18,15 @@ nav button { background: transparent; padding: 0; color: #163751; text-decoratio
 nav button:hover { color: #18665f; background: transparent; }
 #status:not(:empty) { padding: 0 24px 24px; }
 #status:empty { display: none; }
+
+header, #account { flex-wrap: wrap; gap: 12px; }
+#account { display: flex; align-items: center; overflow-wrap: anywhere; }
+#account a { font: inherit; text-decoration: underline; }
+#account button { margin: 0; padding: 6px 12px; }
+#auth { max-width: 440px; }
+#auth label { display: block; font-weight: 600; margin-top: 16px; }
+#auth input { width: 100%; padding: 10px; font: inherit; border: 1px solid #728782; border-radius: 8px; }
+#auth small { display: block; margin: 8px 0 16px; font-weight: normal; text-transform: none; letter-spacing: normal; }
+#feedback { color: #902f20; }
+.secondary { background: transparent; color: #155f5b; border: 1px solid currentColor; }
+.secondary:hover { color: white; }

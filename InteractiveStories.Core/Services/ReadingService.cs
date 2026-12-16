@@ -1,3 +1,4 @@
+using InteractiveStories.Data.Entities;
 using InteractiveStories.Core.Models;
 using InteractiveStories.Data;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,59 @@ public class ReadingService
 
         if (targetId == null) return null;
         return await LoadSceneAsync(storyId, targetId.Value);
+    }
+
+    public Task<List<int>> SavedStoriesAsync(string userId)
+    {
+        return db.ReadingProgresses
+            .Where(p => p.UserId == userId && p.Story.IsPublished
+                && p.CurrentScene.Chapter.StoryId == p.StoryId)
+            .Select(p => p.StoryId).ToListAsync();
+    }
+
+    public async Task<SceneModel?> ResumeAsync(string userId, int storyId)
+    {
+        int? sceneId = await db.ReadingProgresses
+            .Where(p => p.UserId == userId && p.StoryId == storyId)
+            .Select(p => (int?)p.CurrentSceneId).SingleOrDefaultAsync();
+        if (sceneId == null) return null;
+        return await LoadSceneAsync(storyId, sceneId.Value);
+    }
+
+    public async Task<SceneModel?> RestartAsync(string userId, int storyId)
+    {
+        var scene = await StartAsync(storyId);
+        if (scene == null) return null;
+
+        var progress = await db.ReadingProgresses
+            .SingleOrDefaultAsync(p => p.UserId == userId && p.StoryId == storyId);
+        if (progress == null)
+        {
+            progress = new ReadingProgress { UserId = userId, StoryId = storyId };
+            db.ReadingProgresses.Add(progress);
+        }
+        await SaveSceneAsync(progress, scene);
+        return scene;
+    }
+
+    public async Task<SceneModel?> ChooseAsync(string userId, int storyId, int sceneId, int choiceId)
+    {
+        // Не позволяваме прескачане от чужда или вече мината сцена.
+        var progress = await db.ReadingProgresses.SingleOrDefaultAsync(p =>
+            p.UserId == userId && p.StoryId == storyId && p.CurrentSceneId == sceneId && !p.IsCompleted);
+        if (progress == null) return null;
+        var scene = await FollowAsync(storyId, sceneId, choiceId);
+        if (scene == null) return null;
+        await SaveSceneAsync(progress, scene);
+        return scene;
+    }
+
+    private async Task SaveSceneAsync(ReadingProgress progress, SceneModel scene)
+    {
+        progress.CurrentSceneId = scene.Id;
+        progress.IsCompleted = scene.IsEnding;
+        progress.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
     }
 
     private async Task<SceneModel?> LoadSceneAsync(int storyId, int sceneId)
